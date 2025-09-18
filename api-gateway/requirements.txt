@@ -1,0 +1,69 @@
+# WeChat Daily Insight API Gateway 依赖
+
+# Web 框架
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+python-multipart==0.0.6
+
+# 异步 HTTP 客户端
+httpx==0.25.2
+aiofiles==23.2.1
+
+# 数据验证
+pydantic==2.5.0
+pydantic-settings==2.1.0
+
+# Redis 缓存（可选）
+aioredis==2.0.1
+redis==5.0.1
+
+# 数据处理
+pandas==2.1.4
+numpy==1.26.2
+
+# 日期时间处理
+python-dateutil==2.8.2
+
+# 中文分词（用于关键词提取）
+jieba==0.42.1
+
+# 日志
+loguru==0.7.2
+
+# 配置管理
+pyyaml==6.0.1
+python-dotenv==1.0.0
+
+# 监控和指标（可选）
+prometheus-client==0.19.0
+
+# 测试
+pytest==7.4.3
+pytest-asyncio==0.21.1
+pytest-cov==4.1.0
+
+# 开发工具
+black==23.12.0
+flake8==6.1.0
+mypy==1.7.1
+
+# 文档生成（可选）
+# 用于生成 PDF 报告
+reportlab==4.0.7
+# 用于生成 Excel 报告
+openpyxl==3.1.2
+xlsxwriter==3.1.9
+
+# HTML 处理
+beautifulsoup4==4.12.2
+lxml==4.9.3
+
+# 图表生成（可选）
+matplotlib==3.8.2
+seaborn==0.13.0
+plotly==5.18.0
+
+# 自然语言处理（可选，用于高级分析）
+# transformers==4.36.2
+# torch==2.1.2
+# sentencepiece==0.1.99

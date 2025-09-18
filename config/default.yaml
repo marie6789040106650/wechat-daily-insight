@@ -1,0 +1,265 @@
+# WeChat Daily Insight 默认配置文件
+version: 1.0
+
+# 服务配置
+services:
+  chatlog:
+    host: localhost
+    port: 5030
+    enable_mcp: true
+    log_level: info
+    # chatlog 特定配置
+    decrypt:
+      windows_timeout: 100  # Windows 解密超时(ms)
+      macos_timeout: 30000  # macOS 解密超时(ms)
+    
+  api_gateway:
+    host: localhost
+    port: 8000
+    workers: 4
+    reload: true  # 开发模式自动重载
+    cors:
+      enabled: true
+      origins: ["*"]
+    
+  redis:
+    host: localhost
+    port: 6379
+    db: 0
+    password: ""
+    max_connections: 50
+    
+# 微信数据路径配置
+wechat:
+  # macOS 路径
+  macos:
+    data_path: "~/Library/Containers/com.tencent.xinWeChat/Data/Library/Application Support/com.tencent.xinWeChat"
+    backup_path: "~/Library/Application Support/MobileSync/Backup"
+  
+  # Windows 路径
+  windows:
+    data_path: "~/Documents/WeChat Files"
+    
+# 数据源配置
+data_source:
+  # 优先级：chatlog > pywxdump
+  priority:
+    - chatlog
+    - pywxdump
+  
+  # 缓存配置
+  cache:
+    enabled: true
+    ttl: 3600  # 缓存时间(秒)
+    max_size: 1000  # 最大缓存条目
+    
+# 分析配置
+analysis:
+  # 关键词提取
+  keywords:
+    limit: 20
+    min_length: 2
+    algorithm: tfidf  # tfidf, textrank
+    stop_words_file: ./config/stop_words.txt
+  
+  # 情感分析
+  sentiment:
+    enabled: true
+    threshold: 0.7
+    model: simple  # simple, bert
+  
+  # 待办事项提取
+  todos:
+    enabled: true
+    keywords:
+      - 待办
+      - todo
+      - TODO
+      - 明天
+      - 记得
+      - 提醒
+      - 安排
+      - 截止
+      - deadline
+    max_items: 20
+  
+  # 风险提醒
+  risk:
+    enabled: true
+    sensitive_words_file: ./config/sensitive_words.txt
+    alert_threshold: 3
+    
+# 报告生成配置
+report:
+  # 默认设置
+  default:
+    type: daily
+    format: markdown
+    
+  # 报告类型
+  types:
+    daily:
+      name: "日报"
+      time_range: 1  # 天
+    weekly:
+      name: "周报"
+      time_range: 7
+    monthly:
+      name: "月报"
+      time_range: 30
+      
+  # 输出格式
+  formats:
+    - markdown
+    - html
+    - pdf
+    - excel
+    
+  # 模板配置
+  templates:
+    dir: ./templates
+    default: default.md
+    
+  # 输出配置
+  output:
+    dir: ./output
+    filename_pattern: "report_{date}_{type}.{format}"
+    
+# MCP 协议配置
+mcp:
+  enabled: true
+  protocol: streamable_http  # streamable_http, sse
+  
+  # 工具配置
+  tools:
+    - get_chat_messages
+    - get_contacts
+    - get_sessions
+    - analyze_keywords
+    - generate_report
+    - extract_todos
+    - sentiment_analysis
+    
+  # 资源配置
+  resources:
+    - uri: "wechat://messages/latest"
+      name: "最新消息"
+    - uri: "wechat://contacts/all"
+      name: "联系人列表"
+    - uri: "wechat://reports/daily"
+      name: "日报模板"
+      
+# 导出配置
+export:
+  # 批量导出
+  batch:
+    enabled: true
+    chunk_size: 1000
+    parallel: 4
+    
+  # 格式特定配置
+  csv:
+    delimiter: ","
+    encoding: utf-8-sig
+    
+  excel:
+    include_charts: true
+    include_images: false
+    
+  html:
+    include_css: true
+    include_js: true
+    template: modern
+    
+  pdf:
+    font: "SimSun"
+    page_size: A4
+    
+# 安全配置
+security:
+  # 认证
+  auth:
+    enabled: false
+    type: jwt  # jwt, oauth2
+    jwt_secret: "change_this_secret_key_in_production"
+    jwt_expire: 86400  # 24小时
+    
+  # 访问控制
+  access_control:
+    enabled: false
+    whitelist: []
+    blacklist: []
+    
+  # 数据加密
+  encryption:
+    enabled: false
+    algorithm: aes256
+    key_file: ./config/encryption.key
+    
+  # 审计日志
+  audit:
+    enabled: true
+    log_file: ./logs/audit.log
+    
+# 日志配置
+logging:
+  # 日志级别
+  level: INFO  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  
+  # 日志格式
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  
+  # 文件日志
+  file:
+    enabled: true
+    filename: ./logs/app.log
+    max_bytes: 104857600  # 100MB
+    backup_count: 5
+    
+  # 控制台日志
+  console:
+    enabled: true
+    colorize: true
+    
+# 性能配置
+performance:
+  # 并发设置
+  concurrency:
+    max_workers: 10
+    max_connections: 100
+    
+  # 内存限制
+  memory:
+    max_cache_size: 500  # MB
+    gc_threshold: 80  # 触发GC的内存使用百分比
+    
+  # 超时设置
+  timeout:
+    request: 30  # 秒
+    analysis: 60
+    export: 120
+    
+# 监控配置
+monitoring:
+  enabled: false
+  
+  # Prometheus 指标
+  metrics:
+    enabled: false
+    port: 9090
+    
+  # 健康检查
+  health_check:
+    enabled: true
+    endpoint: /health
+    interval: 30  # 秒
+    
+# 开发配置
+development:
+  debug: false
+  mock_data: false
+  hot_reload: true
+  
+# 环境变量覆盖
+# 可以通过环境变量覆盖配置，格式：WDI_<SECTION>_<KEY>
+# 例如：WDI_SERVICES_CHATLOG_PORT=5031
